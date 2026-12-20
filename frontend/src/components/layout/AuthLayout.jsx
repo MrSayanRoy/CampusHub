@@ -41,7 +41,7 @@ export default function AuthLayout({
 
         {/* Middle: Headline, Supporting Text & Abstract Campus-Network Illustration */}
         <div className="relative z-10 my-auto py-2 lg:py-4 shrink-0">
-          <div className="max-w-md">
+          <div className="max-w-xs lg:max-w-sm mx-auto text-center">
             <h1 className="text-xl lg:text-3xl font-extrabold tracking-tight text-white leading-tight">
               {headline}
             </h1>
@@ -51,7 +51,7 @@ export default function AuthLayout({
           </div>
 
           {/* Abstract Campus-Network Illustration */}
-          <div className="mt-3 lg:mt-5 relative w-full h-36 lg:h-48 xl:h-52 max-w-xs lg:max-w-sm rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3 lg:p-4 shadow-xl overflow-hidden">
+          <div className="mt-3 lg:mt-5 mx-auto relative w-full h-36 lg:h-48 xl:h-52 max-w-xs lg:max-w-sm rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-3 lg:p-4 shadow-xl overflow-hidden">
             {/* Ambient grid lines */}
             <div className="absolute inset-0 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:16px_16px] opacity-15" />
 

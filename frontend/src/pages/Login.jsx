@@ -84,7 +84,7 @@ export default function Login({ initialRole }) {
 
   const isEmailValid = email.trim().length > 0 && isValidEmail(email);
   const isPasswordValid = password.length >= 8;
-  const isFormValid = isEmailValid && isPasswordValid && captchaVerified;
+  const isFormValid = isEmailValid && isPasswordValid;
 
   // Field-level validator
   const validate = () => {
@@ -149,11 +149,12 @@ export default function Login({ initialRole }) {
       });
 
       if (result.success) {
-        if (login) {
-          login(result.user, result.token);
-        } else if (result.user && updateProfile) {
-          updateProfile(result.user);
+        if (!result.user || !result.token) {
+          setAuthError('Authentication response is incomplete.');
+          return;
         }
+
+        login(result.user, result.token);
 
         addToast({
           title: isFaculty ? 'Welcome, Professor!' : 'Welcome to CampusHub!',
@@ -205,22 +206,22 @@ export default function Login({ initialRole }) {
     setTimeout(() => {
       const googleUser = isFaculty
         ? {
-            id: 'faculty-google',
-            name: 'Dr. Sarah Chen',
-            email: 'dr.chen@faculty.university.edu',
-            role: 'faculty',
-            department: 'Computer Science',
-            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-          }
+          id: 'faculty-google',
+          name: 'Dr. Sarah Chen',
+          email: 'dr.chen@faculty.university.edu',
+          role: 'faculty',
+          department: 'Computer Science',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        }
         : {
-            id: 'student-google',
-            name: 'Alex Morgan',
-            email: 'demo@campushub.com',
-            role: 'student',
-            department: 'Computer Science & Engineering',
-            semester: '6',
-            avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
-          };
+          id: 'student-google',
+          name: 'Alex Morgan',
+          email: 'demo@campushub.com',
+          role: 'student',
+          department: 'Computer Science & Engineering',
+          semester: '6',
+          avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+        };
 
       if (login) {
         login(googleUser, 'google-sso-token');
@@ -273,11 +274,10 @@ export default function Login({ initialRole }) {
               setErrors({});
               setAuthError('');
             }}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
-              !isFaculty
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${!isFaculty
                 ? 'bg-white text-neutral-900 shadow-2xs border border-black/5'
                 : 'text-neutral-500 hover:text-neutral-900'
-            }`}
+              }`}
           >
             <GraduationCap className={`h-3.5 w-3.5 ${!isFaculty ? 'text-[#DC2626]' : 'text-neutral-400'}`} />
             <span>Student</span>
@@ -289,11 +289,10 @@ export default function Login({ initialRole }) {
               setErrors({});
               setAuthError('');
             }}
-            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${
-              isFaculty
+            className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all duration-150 cursor-pointer ${isFaculty
                 ? 'bg-white text-neutral-900 shadow-2xs border border-black/5'
                 : 'text-neutral-500 hover:text-neutral-900'
-            }`}
+              }`}
           >
             <Building2 className={`h-3.5 w-3.5 ${isFaculty ? 'text-[#DC2626]' : 'text-neutral-400'}`} />
             <span>Faculty & Staff</span>

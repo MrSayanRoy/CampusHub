@@ -1,6 +1,5 @@
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 import {
-  CURRENT_USER,
   COLLEGE_NOTICES,
   PROJECTS_DATA,
   EVENTS_DATA,
@@ -11,29 +10,68 @@ import {
 const AppContext = createContext(null);
 
 export function AppProvider({ children }) {
-  // Initialize user & authentication state from localStorage or default demo user
-  const [user, setUser] = useState(() => {
-    if (typeof localStorage !== 'undefined') {
-      const explicitAuth = localStorage.getItem('campushub_auth');
-      if (explicitAuth === 'false') return null;
-      try {
-        const saved = localStorage.getItem('campushub_user_profile');
-        if (saved) return JSON.parse(saved);
-      } catch {
-        // ignore parse error
-      }
-    }
-    return CURRENT_USER;
-  });
+// Authentication state
+const [user, setUser] = useState(null);
 
-  const [isAuthenticated, setIsAuthenticated] = useState(() => {
-    if (typeof localStorage !== 'undefined') {
-      const explicitAuth = localStorage.getItem('campushub_auth');
-      if (explicitAuth === 'true') return true;
-      if (explicitAuth === 'false') return false;
+const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+const [authLoading, setAuthLoading] = useState(true);
+
+// VERIFY LOGIN WHEN APP STARTS
+useEffect(() => {
+  const verifyLogin = async () => {
+    const token = localStorage.getItem('campushub_token');
+
+    // If no token exists, user is logged out
+    if (!token) {
+      setUser(null);
+      setIsAuthenticated(false);
+      setAuthLoading(false);
+      return;
     }
-    return false;
-  });
+
+    try {
+      const response = await fetch(
+        'http://localhost:5000/api/auth/me',
+        {
+          method: 'GET',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error('Invalid or expired token.');
+      }
+
+      // Restore user from backend
+      setUser(data.user);
+      setIsAuthenticated(true);
+
+      localStorage.setItem(
+        'campushub_user_profile',
+        JSON.stringify(data.user)
+      );
+
+    } catch (error) {
+      console.error('Session verification failed:', error);
+
+      localStorage.removeItem('campushub_token');
+      localStorage.removeItem('campushub_user_profile');
+
+      setUser(null);
+      setIsAuthenticated(false);
+
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  verifyLogin();
+}, []);
 
   const [projects, setProjects] = useState(PROJECTS_DATA);
   const [events, setEvents] = useState(EVENTS_DATA);
@@ -45,26 +83,31 @@ export function AppProvider({ children }) {
   const [searchQuery, setSearchQuery] = useState('');
 
   // Authentication methods
-  const login = (userData, token = 'campushub-session-token') => {
-    const activeUser = userData || CURRENT_USER;
-    setUser(activeUser);
-    setIsAuthenticated(true);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('campushub_auth', 'true');
-      localStorage.setItem('campushub_token', token);
-      localStorage.setItem('campushub_user_profile', JSON.stringify(activeUser));
-    }
-  };
+const login = (userData, token) => {
+  if (!userData || !token) {
+    console.error('User data or token missing.');
+    return;
+  }
 
-  const logout = () => {
-    setUser(null);
-    setIsAuthenticated(false);
-    if (typeof localStorage !== 'undefined') {
-      localStorage.setItem('campushub_auth', 'false');
-      localStorage.removeItem('campushub_token');
-      localStorage.removeItem('campushub_user_profile');
-    }
-  };
+  setUser(userData);
+  setIsAuthenticated(true);
+
+  localStorage.setItem('campushub_auth', 'true');
+  localStorage.setItem('campushub_token', token);
+  localStorage.setItem(
+    'campushub_user_profile',
+    JSON.stringify(userData)
+  );
+};
+
+const logout = () => {
+  setUser(null);
+  setIsAuthenticated(false);
+
+  localStorage.removeItem('campushub_auth');
+  localStorage.removeItem('campushub_token');
+  localStorage.removeItem('campushub_user_profile');
+};
 
   // Project Partner Finder actions
   const joinProject = (projectId) => {
@@ -167,6 +210,7 @@ export function AppProvider({ children }) {
       value={{
         user,
         isAuthenticated,
+        authLoading,
         login,
         logout,
         projects,

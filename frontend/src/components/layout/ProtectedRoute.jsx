@@ -1,17 +1,30 @@
+
 import React from 'react';
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useApp } from '../../context/AppContext';
 
-/**
- * ProtectedRoute Component
- * Redirects unauthenticated students to /login while preserving intended location
- */
 export default function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useApp();
+  const { isAuthenticated, authLoading } = useApp();
   const location = useLocation();
 
+  // Wait until the saved JWT has been verified
+  if (authLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <p>Checking your session...</p>
+      </div>
+    );
+  }
+
+  // Redirect only after session verification is complete
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    return (
+      <Navigate
+        to="/login"
+        state={{ from: location }}
+        replace
+      />
+    );
   }
 
   return children || <Outlet />;
